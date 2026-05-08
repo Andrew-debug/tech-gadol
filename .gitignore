@@ -1,0 +1,54 @@
+# Frontend dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.env.*.local
+frontend/dist/
+frontend/build/
+frontend/*.log
+
+# Backend build outputs
+backend/bin/
+backend/obj/
+backend/TradeEnricher.Api/bin/
+backend/TradeEnricher.Api/obj/
+backend/.vs/
+backend/.vscode/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*~
+*.user
+*.suo
+.DS_Store
+
+# Large data files (should not be committed)
+# Place sample data in samples/ directory instead
+backend/Data/*.csv
+!backend/Data/sample-products.csv
+!backend/Data/sample-trades.csv
+
+# Enriched trade outputs
+backend/TradeEnricher.Api/Data/enriched_trades*.csv
+
+# Runtime files
+backend/TradeEnricher.Api/appsettings.*.json
+!backend/TradeEnricher.Api/appsettings.Development.json
+!backend/TradeEnricher.Api/appsettings.json
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+backend/packages/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
