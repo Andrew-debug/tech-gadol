@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CSVPreview } from "./EnrichmentForm/CSVPreview";
 import { FileUploadArea } from "./EnrichmentForm/FileUploadArea";
 import { SuccessState } from "./EnrichmentForm/SuccessState";
+import { Loader } from "./Loader";
 import { validateAndPreviewCSV, isValidCSVFile } from "@/utils/csv";
 import {
   handleDragEnter,
@@ -20,6 +21,7 @@ export default function Main() {
   const [preview, setPreview] = useState<CSVPreviewType | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const mutation = useEnrichTrades();
   const response = mutation.data;
@@ -29,8 +31,13 @@ export default function Main() {
   const handleFileSelect = async (selectedFile: File) => {
     setFile(selectedFile);
     setPreviewError(null);
-    const csvPreview = await validateAndPreviewCSV(selectedFile);
-    setPreview(csvPreview);
+    setIsProcessing(true);
+    try {
+      const csvPreview = await validateAndPreviewCSV(selectedFile);
+      setPreview(csvPreview);
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleDrag = (e: React.DragEvent, entering: boolean) => {
@@ -87,39 +94,45 @@ export default function Main() {
 
         {!response ? (
           <div className="bg-white rounded-lg shadow-lg p-8">
-            <FileUploadArea
-              isDragActive={dragActive}
-              onFileSelect={handleFileSelect}
-              onDragEnter={(e) => handleDrag(e, true)}
-              onDragLeave={(e) => handleDrag(e, false)}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            />
-
-            {preview && (
-              <div className="mt-6">
-                <CSVPreview
-                  preview={preview}
-                  isLoading={isLoading}
-                  onUpload={handleUpload}
+            {isProcessing ? (
+              <Loader message="Processing file..." />
+            ) : (
+              <>
+                <FileUploadArea
+                  isDragActive={dragActive}
+                  onFileSelect={handleFileSelect}
+                  onDragEnter={(e) => handleDrag(e, true)}
+                  onDragLeave={(e) => handleDrag(e, false)}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
                 />
-              </div>
-            )}
 
-            {previewError && (
-              <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-800">
-                  <strong>Error:</strong> {previewError}
-                </p>
-              </div>
-            )}
+                {preview && (
+                  <div className="mt-6">
+                    <CSVPreview
+                      preview={preview}
+                      isLoading={isLoading}
+                      onUpload={handleUpload}
+                    />
+                  </div>
+                )}
 
-            {error && (
-              <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-red-800">
-                  <strong>Error:</strong> {error}
-                </p>
-              </div>
+                {previewError && (
+                  <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-red-800">
+                      <strong>Error:</strong> {previewError}
+                    </p>
+                  </div>
+                )}
+
+                {error && (
+                  <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p className="text-red-800">
+                      <strong>Error:</strong> {error}
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </div>
         ) : (
